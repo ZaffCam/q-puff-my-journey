@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Q-Puff TCC — My Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#F4EFE3;color:#1A1A2E;display:flex;min-height:100vh;line-height:1.5}
+
+/* ──────── TOKENS ──────── */
+:root{
+  --bg:#F4EFE3;
+  --navy:#1B3C6B;
+  --navy2:#162E55;
+  --accent:#C9D84E;
+  --white:#FFFFFF;
+  --border:#E2DACE;
+  --muted:#7B7E8C;
+  --r:14px;
+  --rs:10px;
+  --shadow:0 1px 3px rgba(0,0,0,.06);
+}
+
+/* ──────── SIDEBAR ──────── */
+.sidebar{
+  width:248px;min-width:248px;background:var(--white);
+  border-right:1px solid var(--border);
+  position:fixed;top:0;left:0;height:100vh;
+  display:flex;flex-direction:column;padding:18px 14px;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:10px;padding:6px 10px;margin-bottom:26px}
+.logo-mark{width:36px;height:36px;background:var(--navy);border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.logo-mark svg{width:20px;height:20px}
+.logo-name{font-size:15px;font-weight:700;color:var(--navy);letter-spacing:-.2px}
+
+.nav{display:flex;flex-direction:column;gap:2px;flex:1}
+.nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--rs);color:var(--muted);font-size:13.5px;font-weight:500;text-decoration:none;transition:background .12s,color .12s}
+.nav a:hover{background:#F5F0E8;color:#1A1A2E}
+.nav a.active{background:var(--navy);color:#fff}
+.nav a svg{width:17px;height:17px;flex-shrink:0;stroke-width:1.75}
+
+.sidebar-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.ava{width:36px;height:36px;border-radius:50%;background:var(--navy);display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0}
+.foot-name{font-size:13px;font-weight:600}
+.foot-plan{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px;margin-top:2px}
+.foot-dot{width:6px;height:6px;border-radius:50%;background:#22C55E}
+.cog{margin-left:auto;width:30px;height:30px;border:1px solid var(--border);border-radius:8px;background:none;cursor:pointer;display:grid;place-items:center;color:var(--muted);flex-shrink:0}
+
+/* ──────── MAIN ──────── */
+.main{margin-left:248px;flex:1;display:flex;flex-direction:column}
+
+.topbar{height:60px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:50}
+.page-head{display:flex;align-items:center;gap:8px}
+.page-head svg{width:19px;height:19px;color:var(--navy);stroke-width:2}
+.page-head h1{font-size:17px;font-weight:700;color:#1A1A2E;letter-spacing:-.3px}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.streak{display:flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--border);padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;color:#1A1A2E}
+.streak svg{width:15px;height:15px;fill:#F97316}
+.bell{width:36px;height:36px;border-radius:50%;border:1px solid var(--border);background:var(--white);cursor:pointer;display:grid;place-items:center;color:var(--muted)}
+.bell svg{width:15px;height:15px;stroke-width:1.8}
+
+/* ──────── LAYOUT ──────── */
+.body{display:flex;gap:20px;padding:22px 26px;align-items:flex-start}
+.col-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:18px}
+.col-side{width:290px;min-width:290px;display:flex;flex-direction:column;gap:16px}
+
+/* ──────── CARD ──────── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-size:14px;font-weight:700;color:#1A1A2E}
+.card-sub{font-size:12px;color:var(--muted);font-weight:400}
+.view-all{font-size:12px;font-weight:600;color:#3B82F6;cursor:pointer;border:none;background:none;padding:0}
+
+/* ──────── JOURNEY BANNER ──────── */
+.banner{background:var(--navy);border-radius:var(--r);padding:22px 26px;display:flex;align-items:center;gap:20px;overflow:hidden;position:relative}
+.banner::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;background:rgba(255,255,255,.03);border-radius:50%}
+.banner-left{flex:1}
+.b-tag{display:inline-block;background:rgba(201,216,78,.18);border:1px solid rgba(201,216,78,.3);color:var(--accent);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;margin-bottom:10px}
+.b-title{font-size:17px;font-weight:700;color:#fff;margin-bottom:3px;letter-spacing:-.2px}
+.b-sub{font-size:12px;color:rgba(255,255,255,.55);margin-bottom:12px}
+.b-phase{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);padding:5px 12px;border-radius:8px;font-size:12px;color:rgba(255,255,255,.8);font-weight:500}
+.b-phase-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
+
+.banner-right{text-align:right;flex-shrink:0}
+.b-day-num{font-size:36px;font-weight:800;color:#fff;line-height:1;letter-spacing:-1px}
+.b-day-label{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px;margin-bottom:10px}
+.b-progress-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.b-progress-bar{width:160px;height:5px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}
+.b-progress-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .4s}
+.b-pct{font-size:10px;color:rgba(255,255,255,.45)}
+
+/* ──────── STATS ROW ──────── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.stat-icon-wrap{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;margin-bottom:10px}
+.stat-icon-wrap svg{width:17px;height:17px;stroke-width:1.8}
+.stat-label{font-size:11px;color:var(--muted);margin-bottom:4px}
+.stat-val{font-size:21px;font-weight:700;color:#1A1A2E;letter-spacing:-.5px;line-height:1}
+.stat-val .unit{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0}
+
+/* ──────── HEALTH METRICS ──────── */
+.metric-tabs{display:flex;gap:6px;margin-bottom:14px}
+.metric-tab{padding:6px 13px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--border);background:none;cursor:pointer;color:var(--muted);font-family:inherit;transition:.12s}
+.metric-tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.plan-btns{display:flex;gap:5px}
+.plan-btn{padding:5px 11px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid var(--border);background:none;cursor:pointer;color:var(--muted);font-family:inherit}
+.plan-btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chart-legend{display:flex;gap:14px;margin-bottom:8px}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.leg-sq{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.panel{display:none}.panel.on{display:block}
+
+/* ──────── PROGRAM / SESSIONS ──────── */
+.session-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);margin-bottom:18px;overflow-x:auto}
+.session-tab{padding:9px 16px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:.12s}
+.session-tab.on{color:var(--navy);border-bottom-color:var(--navy)}
+.session-panel{display:none}.session-panel.on{display:block}
+
+.session-info-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding:11px 14px;background:#F8F6F0;border-radius:var(--rs)}
+.sib-left .sib-title{font-size:13px;font-weight:600}
+.sib-left .sib-meta{font-size:11px;color:var(--muted);margin-top:2px}
+.sib-status{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:10px;font-size:11px;font-weight:600}
+.sib-status.done{background:#E8F9EE;color:#16A34A}
+.sib-status.active{background:#FEF3C7;color:#D97706}
+.sib-status.locked{background:#F3F4F6;color:var(--muted)}
+
+.modules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mod-card{border:1px solid var(--border);border-radius:var(--rs);overflow:hidden;background:var(--white);box-shadow:var(--shadow)}
+.mod-thumb{height:108px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mod-thumb .t-badge{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:600}
+.mod-thumb .fav{position:absolute;bottom:7px;right:7px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.75);display:grid;place-items:center}
+.mod-thumb .fav svg{width:12px;height:12px;stroke:#E0445A;fill:none;stroke-width:2}
+.mod-thumb .lock-over{position:absolute;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center}
+.mod-thumb .lock-over svg{width:22px;height:22px;stroke:#fff;stroke-width:1.5;fill:none}
+.mod-body{padding:11px 12px}
+.mod-type{font-size:10px;font-weight:600;display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.mod-type svg{width:11px;height:11px}
+.mod-name{font-size:12px;font-weight:500;color:#1A1A2E;line-height:1.4;margin-bottom:10px;min-height:34px}
+.mod-desc{font-size:11px;color:var(--muted);line-height:1.45;margin-bottom:9px}
+.mod-btn-row{display:flex;align-items:center;gap:7px}
+.mod-btn{flex:1;padding:7px 0;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.mod-btn.resume{background:var(--navy);color:#fff}
+.mod-btn.start{background:var(--navy);color:#fff}
+.mod-btn.done{background:#E8F9EE;color:#16A34A;cursor:default}
+.mod-btn.locked{background:#F3F4F6;color:var(--muted);cursor:default}
+.mod-fav-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--white);display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+.mod-fav-btn svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2}
+.mod-fav-btn.loved svg{stroke:#E0445A;fill:#E0445A}
+
+/* ──────── TASKS ──────── */
+.tasks{display:flex;flex-direction:column;gap:8px}
+.task{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--border);border-radius:var(--rs);background:var(--white)}
+.task.done-task{opacity:.6}
+.t-check{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--border);flex-shrink:0;display:grid;place-items:center}
+.t-check.checked{background:var(--navy);border-color:var(--navy)}
+.t-check svg{width:11px;height:11px;stroke:#fff;fill:none;stroke-width:2.5}
+.t-body{flex:1;min-width:0}
+.t-name{font-size:13px;font-weight:500}
+.t-name.strike{text-decoration:line-through;color:var(--muted)}
+.t-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.t-badge{padding:3px 8px;border-radius:8px;font-size:10px;font-weight:600;flex-shrink:0}
+
+/* ──────── TIMELINE ──────── */
+.timeline{display:flex;flex-direction:column}
+.tl-item{display:flex;gap:12px}
+.tl-left{display:flex;flex-direction:column;align-items:center;width:34px;flex-shrink:0}
+.tl-dot{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.tl-dot.att{background:#22C55E}
+.tl-dot.mis{background:#EF4444}
+.tl-dot.up{background:var(--navy)}
+.tl-dot.fut{background:#E2DACE;color:var(--muted)}
+.tl-line{width:2px;background:#E2DACE;flex:1;margin:3px 0 0;min-height:16px}
+.tl-item:last-child .tl-line{display:none}
+.tl-content{flex:1;padding-bottom:20px;padding-top:6px}
+.tl-name{font-size:13px;font-weight:600}
+.tl-date{font-size:11px;color:var(--muted);margin-top:2px}
+.tl-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:8px;font-size:10px;font-weight:600;margin-top:6px}
+.tl-chip.att{background:#E8F9EE;color:#16A34A}
+.tl-chip.mis{background:#FEE2E2;color:#DC2626}
+.tl-chip.up{background:#EEF3FB;color:#2563EB}
+.tl-chip.fut{background:#F3F4F6;color:var(--muted)}
+
+/* ──────── REWARDS ──────── */
+.rewards-section{display:flex;flex-direction:column;gap:16px}
+.reward-group-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.rewards-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.reward{border:1px solid var(--border);border-radius:var(--rs);padding:12px 10px;text-align:center;background:var(--white)}
+.reward.lock{opacity:.4}
+.reward-em{font-size:26px;margin-bottom:7px;display:block}
+.reward-name{font-size:11px;font-weight:600;color:#1A1A2E;line-height:1.3;margin-bottom:3px}
+.reward-desc{font-size:10px;color:var(--muted);line-height:1.3;margin-bottom:6px}
+.reward-chip{display:inline-block;padding:2px 8px;border-radius:7px;font-size:10px;font-weight:600}
+.reward-chip.earned{background:#E8F9EE;color:#16A34A}
+.reward-chip.locked{background:#F3F4F6;color:var(--muted)}
+
+/* ──────── TOOLKIT ──────── */
+.toolkit{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tool{border:1px solid var(--border);border-radius:var(--rs);padding:13px;cursor:pointer;background:var(--white);transition:border-color .12s,background .12s}
+.tool:hover{border-color:var(--navy);background:#F8FAFF}
+.tool-icon{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:18px;margin-bottom:8px}
+.tool-name{font-size:13px;font-weight:600;margin-bottom:3px}
+.tool-desc{font-size:11px;color:var(--muted);line-height:1.4;margin-bottom:7px}
+.tool-tag{display:inline-block;padding:2px 8px;border-radius:7px;font-size:10px;font-weight:600}
+
+/* ──────── RIGHT PANEL ──────── */
+.stat-widget{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
+.sw-title{font-size:14px;font-weight:700;margin-bottom:3px}
+.sw-sub{font-size:11px;color:var(--muted);margin-bottom:16px}
+
+.ring-wrap{display:flex;flex-direction:column;align-items:center}
+.ring-block{position:relative;width:140px;height:140px}
+.ring-block svg{transform:rotate(-90deg)}
+.ring-center-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring-pct{font-size:28px;font-weight:800;color:var(--navy);letter-spacing:-1px;line-height:1}
+.ring-lbl{font-size:10px;color:var(--muted);margin-top:1px}
+.ring-greeting{margin-top:12px;text-align:center}
+.ring-greeting-name{font-size:14px;font-weight:700}
+.ring-greeting-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+.chart-wrap-sm{position:relative;height:110px;margin-top:12px}
+
+.phase-list{display:flex;flex-direction:column;gap:0}
+.phase{display:flex;gap:10px;align-items:stretch;padding:10px 0}
+.phase:not(:last-child){border-bottom:1px solid var(--border)}
+.phase-left{display:flex;flex-direction:column;align-items:center;gap:0;width:14px;flex-shrink:0;padding-top:3px}
+.phase-dot-sm{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.phase-dot-sm.done{background:#22C55E}
+.phase-dot-sm.active{background:var(--navy)}
+.phase-dot-sm.future{background:#D1D5DB}
+.phase-body{flex:1}
+.phase-name{font-size:12.5px;font-weight:600}
+.phase-range{font-size:11px;color:var(--muted);margin-top:1px}
+.phase-chip{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:7px;font-size:10px;font-weight:600}
+.phase-chip.active{background:#EEF3FB;color:#2563EB}
+.phase-chip.done{background:#E8F9EE;color:#16A34A}
+
+.action-list{display:flex;flex-direction:column;gap:8px}
+.action{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:var(--rs);background:var(--white);cursor:pointer;transition:.12s}
+.action:hover{background:#F8F6F0}
+.action-icon{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:16px;flex-shrink:0}
+.action-text{flex:1;text-align:left}
+.action-label{font-size:13px;font-weight:600;display:block}
+.action-meta{font-size:11px;color:var(--muted);display:block;margin-top:1px}
+.action-arrow{font-size:18px;color:var(--muted);line-height:1}
+
+/* ──────── TODAY'S FOCUS CARD ──────── */
+.focus-card{background:var(--navy);border-radius:var(--r);padding:18px 20px;color:#fff}
+.fc-title{font-size:13px;font-weight:700;opacity:.6;margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px}
+.fc-phase{font-size:13px;font-weight:600;margin-bottom:6px}
+.fc-desc{font-size:11px;opacity:.65;line-height:1.55;margin-bottom:14px}
+.fc-items{display:flex;flex-direction:column;gap:7px}
+.fc-item{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500}
+.fc-item-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.fc-book-btn{margin-top:14px;width:100%;padding:9px;border-radius:9px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.fc-book-btn:hover{background:rgba(255,255,255,.18)}
+
+/* ──────── SECTION DIVIDER ──────── */
+.divider{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.div-line{flex:1;height:1px;background:var(--border)}
+.div-text{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap;text-transform:uppercase;letter-spacing:.5px}
+
+/* ──────── BOOKING BANNER ──────── */
+.book-banner{background:#EEF3FB;border:1px solid #BFDBFE;border-radius:var(--r);padding:16px 20px;display:flex;align-items:center;gap:14px}
+.book-icon{width:44px;height:44px;border-radius:11px;background:var(--navy);display:grid;place-items:center;flex-shrink:0}
+.book-icon svg{width:20px;height:20px;stroke:#fff;stroke-width:1.8;fill:none}
+.book-info{flex:1}
+.book-title{font-size:13px;font-weight:700;color:var(--navy)}
+.book-sub{font-size:11px;color:#4B7BC4;margin-top:2px}
+.book-btn{padding:8px 16px;border-radius:8px;background:var(--navy);color:#fff;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C9.24 2 7 4.24 7 7c0 1.85.98 3.47 2.44 4.39L9 18h6l-.44-6.61A5 5 0 0017 7c0-2.76-2.24-5-5-5z" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M9 22h6" stroke="#C9D84E" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <span class="logo-name">Q-Puff TCC</span>
+  </div>
+
+  <nav class="nav">
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>Home</a>
+    <a href="#" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>My Journey</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>My ToolKit</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>Community</a>
+  </nav>
+
+  <div class="sidebar-foot">
+    <div class="ava">SC</div>
+    <div>
+      <div class="foot-name">Shivam Chitley</div>
+      <div class="foot-plan"><span class="foot-dot"></span>3 Months Plan</div>
+    </div>
+    <button class="cog"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+  <header class="topbar">
+    <div class="page-head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+      <h1>My Journey</h1>
+    </div>
+    <div class="topbar-actions">
+      <div class="streak">
+        <svg viewBox="0 0 24 24"><path d="M13.5.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5.67z"/></svg>
+        7 day streak
+      </div>
+      <button class="bell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></button>
+    </div>
+  </header>
+
+  <div class="body">
+    <!-- ── MAIN COLUMN ── -->
+    <div class="col-main">
+
+      <!-- 1. Journey Banner -->
+      <div class="banner">
+        <div class="banner-left">
+          <div class="b-tag">3-Month Plan · Severe Dependence</div>
+          <div class="b-title">Your Tobacco Cessation Journey</div>
+          <div class="b-sub">Dr. Neha Anand · Q-Puff TCC Program</div>
+          <div class="b-phase"><span class="b-phase-dot"></span>Month 1: Extended Taper &amp; Receptor Down-Regulation</div>
+        </div>
+        <div class="banner-right">
+          <div class="b-day-num">14</div>
+          <div class="b-day-label">of 90 days</div>
+          <div class="b-progress-wrap">
+            <div class="b-progress-bar"><div class="b-progress-fill" style="width:15.5%"></div></div>
+            <div class="b-pct">15.5% complete</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Stats Row -->
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-icon-wrap" style="background:#EEF3FB"><svg viewBox="0 0 24 24" fill="none" stroke="#3B82F6"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></div>
+          <div class="stat-label">Cigarettes Not Smoked</div>
+          <div class="stat-val">42</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon-wrap" style="background:#E8F9EE"><svg viewBox="0 0 24 24" fill="none" stroke="#22C55E"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+          <div class="stat-label">Money Saved</div>
+          <div class="stat-val">₹840</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon-wrap" style="background:#FEF3C7"><svg viewBox="0 0 24 24" fill="none" stroke="#F59E0B"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <div class="stat-label">Health Improvement</div>
+          <div class="stat-val">38<span class="unit">%</span></div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon-wrap" style="background:#F0F5DC"><svg viewBox="0 0 24 24" fill="none" stroke="#4D7C0F"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <div class="stat-label">Days Smoked Free</div>
+          <div class="stat-val">14</div>
+        </div>
+      </div>
+
+      <!-- 3. Health Metrics -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Health Metrics</div>
+            <div class="card-sub" style="margin-top:2px">Track your BP, heart rate & tobacco reduction</div>
+          </div>
+          <div class="plan-btns">
+            <button class="plan-btn" data-p="1" onclick="switchPlan(1)">1 Month</button>
+            <button class="plan-btn" data-p="2" onclick="switchPlan(2)">2 Month</button>
+            <button class="plan-btn on" data-p="3" onclick="switchPlan(3)">3 Month</button>
+          </div>
+        </div>
+        <div class="metric-tabs">
+          <button class="metric-tab on" onclick="switchMetric('bp',this)">Blood Pressure</button>
+          <button class="metric-tab" onclick="switchMetric('hr',this)">Heart Rate</button>
+          <button class="metric-tab" onclick="switchMetric('red',this)">Tobacco Reduction</button>
+        </div>
+
+        <div class="panel on" id="p-bp">
+          <div class="chart-legend">
+            <div class="leg"><div class="leg-sq" style="background:#3B82F6"></div>Morning BP</div>
+            <div class="leg"><div class="leg-sq" style="background:#93C5FD;outline:1.5px dashed #3B82F6;outline-offset:-1px"></div>Evening BP</div>
+          </div>
+          <div style="position:relative;height:210px"><canvas id="cBP" role="img" aria-label="Blood pressure trend chart">Blood pressure declining over 90 days.</canvas></div>
+        </div>
+        <div class="panel" id="p-hr">
+          <div class="chart-legend">
+            <div class="leg"><div class="leg-sq" style="background:#8B5CF6"></div>Morning HR (bpm)</div>
+            <div class="leg"><div class="leg-sq" style="background:#DDD6FE;outline:1.5px dashed #8B5CF6;outline-offset:-1px"></div>Evening HR (bpm)</div>
+          </div>
+          <div style="position:relative;height:210px"><canvas id="cHR" role="img" aria-label="Heart rate trend chart">Heart rate declining over plan duration.</canvas></div>
+        </div>
+        <div class="panel" id="p-red">
+          <div class="chart-legend">
+            <div class="leg"><div class="leg-sq" style="background:#C9D84E"></div>Daily count</div>
+            <div class="leg"><div class="leg-sq" style="background:#22C55E"></div>Zero (target)</div>
+          </div>
+          <div style="position:relative;height:210px"><canvas id="cRed" role="img" aria-label="Tobacco reduction chart">Tobacco count reducing to zero.</canvas></div>
+        </div>
+      </div>
+
+      <!-- 4. My Program -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">My Program</div>
+            <div class="card-sub" style="margin-top:2px">10 of 32 modules completed</div>
+          </div>
+          <button class="view-all">View all</button>
+        </div>
+        <div class="session-tabs" id="stabs"></div>
+        <div id="spanel-wrap"></div>
+      </div>
+
+      <!-- 5. Tasks & Activities -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Tasks &amp; Activities</div>
+          <button class="view-all">View all</button>
+        </div>
+        <div class="tasks">
+          <div class="task">
+            <div class="t-check"></div>
+            <div class="t-body">
+              <div class="t-name">Read: Nicotine &amp; Withdrawal — The Truth</div>
+              <div class="t-meta">Session 3 · Module 2 · Due today</div>
+            </div>
+            <span class="t-badge" style="background:#EEF3FB;color:#2563EB">Read</span>
+          </div>
+          <div class="task">
+            <div class="t-check"></div>
+            <div class="t-body">
+              <div class="t-name">Practice 4-Minute Delay Technique</div>
+              <div class="t-meta">Daily exercise · Craving management</div>
+            </div>
+            <span class="t-badge" style="background:#E8F9EE;color:#16A34A">Exercise</span>
+          </div>
+          <div class="task">
+            <div class="t-check"></div>
+            <div class="t-body">
+              <div class="t-name">Watch: Breaking Myths Around Smoking Addiction</div>
+              <div class="t-meta">Session 3 · Module 3 · 6 min</div>
+            </div>
+            <span class="t-badge" style="background:#FEF3C7;color:#D97706">Watch</span>
+          </div>
+          <div class="task done-task">
+            <div class="t-check checked"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="t-body">
+              <div class="t-name strike">Complete "Why I Want to Quit" exercise</div>
+              <div class="t-meta">Completed · Session 1 · Day 1</div>
+            </div>
+            <span class="t-badge" style="background:#E8F9EE;color:#16A34A">Done</span>
+          </div>
+          <div class="task done-task">
+            <div class="t-check checked"><svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="t-body">
+              <div class="t-name strike">Session 2 Counselling — Dr. Neha Anand</div>
+              <div class="t-meta">Attended · May 5, 2026</div>
+            </div>
+            <span class="t-badge" style="background:#F5F0FF;color:#7C3AED">Session</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Counselling Sessions -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Counselling Sessions</div>
+            <div class="card-sub" style="margin-top:2px">3 attended · 0 missed · 7 upcoming</div>
+          </div>
+          <button class="book-btn" style="padding:7px 14px;border-radius:8px;background:var(--navy);color:#fff;border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">+ Book</button>
+        </div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-left"><div class="tl-dot att">1</div><div class="tl-line"></div></div>
+            <div class="tl-content">
+              <div class="tl-name">Session 1 — Introduction &amp; Assessment</div>
+              <div class="tl-date">Dr. Neha Anand · April 28, 2026 · 11:00 AM</div>
+              <div class="tl-chip att">✓ Attended</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-left"><div class="tl-dot att">2</div><div class="tl-line"></div></div>
+            <div class="tl-content">
+              <div class="tl-name">Session 2 — Habit Loop &amp; Nicotine Dependency</div>
+              <div class="tl-date">Dr. Neha Anand · May 5, 2026 · 11:00 AM</div>
+              <div class="tl-chip att">✓ Attended</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-left"><div class="tl-dot att">3</div><div class="tl-line"></div></div>
+            <div class="tl-content">
+              <div class="tl-name">Session 3 — Tolerance &amp; the Law of Smoking</div>
+              <div class="tl-date">Dr. Neha Anand · May 12, 2026 · 11:00 AM</div>
+              <div class="tl-chip att">✓ Attended</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-left"><div class="tl-dot up">4</div><div class="tl-line"></div></div>
+            <div class="tl-content">
+              <div class="tl-name">Session 4 — Exercises &amp; Craving Management</div>
+              <div class="tl-date">Dr. Neha Anand · May 26, 2026 · 11:00 AM IST</div>
+              <div class="tl-chip up">Upcoming</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-left"><div class="tl-dot fut">5</div><div class="tl-line"></div></div>
+            <div class="tl-content">
+              <div class="tl-name">Session 5 — Breaking the Deceptions</div>
+              <div class="tl-date">Dr. Neha Anand · June 2, 2026</div>
+              <div class="tl-chip fut">Scheduled</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-left"><div class="tl-dot fut">6</div><div class="tl-line"></div></div>
+            <div class="tl-content">
+              <div class="tl-name">Session 6 — Stress, Boredom &amp; Tobacco</div>
+              <div class="tl-date">Dr. Neha Anand · June 9, 2026</div>
+              <div class="tl-chip fut">Scheduled</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. Achievements -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">My Achievements</div>
+          <button class="view-all">View all</button>
+        </div>
+        <div class="rewards-section">
+          <div>
+            <div class="reward-group-title">Health Badges</div>
+            <div class="rewards-grid">
+              <div class="reward"><span class="reward-em">🦷</span><div class="reward-name">Clear Beginnings</div><div class="reward-desc">10 cigarettes not smoked</div><span class="reward-chip earned">Earned</span></div>
+              <div class="reward"><span class="reward-em">💨</span><div class="reward-name">Fresh Breath</div><div class="reward-desc">20 cigarettes avoided</div><span class="reward-chip earned">Earned</span></div>
+              <div class="reward"><span class="reward-em">🌤</span><div class="reward-name">Clean Horizon</div><div class="reward-desc">30 cigarettes avoided</div><span class="reward-chip earned">Earned</span></div>
+              <div class="reward lock"><span class="reward-em">🌬</span><div class="reward-name">Pure Atmosphere</div><div class="reward-desc">40 cigarettes avoided</div><span class="reward-chip locked">🔒 Locked</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="reward-group-title">Savings Badges</div>
+            <div class="rewards-grid">
+              <div class="reward"><span class="reward-em">💰</span><div class="reward-name">First Milestone</div><div class="reward-desc">₹1,200 saved</div><span class="reward-chip earned">Earned</span></div>
+              <div class="reward lock"><span class="reward-em">🏦</span><div class="reward-name">Budding Saver</div><div class="reward-desc">₹2,400 saved</div><span class="reward-chip locked">🔒 Locked</span></div>
+              <div class="reward lock"><span class="reward-em">💎</span><div class="reward-name">Consistent Saver</div><div class="reward-desc">₹3,600 saved</div><span class="reward-chip locked">🔒 Locked</span></div>
+              <div class="reward lock"><span class="reward-em">🏆</span><div class="reward-name">Super Saver</div><div class="reward-desc">₹6,000 saved</div><span class="reward-chip locked">🔒 Locked</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="reward-group-title">Ecology Badges</div>
+            <div class="rewards-grid">
+              <div class="reward"><span class="reward-em">🌱</span><div class="reward-name">Tree Saver</div><div class="reward-desc">300 cigarettes = 1 tree</div><span class="reward-chip earned">Earned</span></div>
+              <div class="reward lock"><span class="reward-em">🌲</span><div class="reward-name">Forest Friend</div><div class="reward-desc">1,000 avoided</div><span class="reward-chip locked">🔒 Locked</span></div>
+              <div class="reward lock"><span class="reward-em">🌍</span><div class="reward-name">Planet Protector</div><div class="reward-desc">2,000 avoided</div><span class="reward-chip locked">🔒 Locked</span></div>
+              <div class="reward lock"><span class="reward-em">♻️</span><div class="reward-name">Zero Waste Hero</div><div class="reward-desc">5,000 butts prevented</div><span class="reward-chip locked">🔒 Locked</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. Wellness Toolkit -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Emotional Regulation Toolkit</div>
+          <div class="card-sub">Tap any technique to begin</div>
+        </div>
+        <div class="toolkit">
+          <div class="tool"><div class="tool-icon" style="background:#EDE9FE">🫀</div><div class="tool-name">EFT Tapping</div><div class="tool-desc">Tap acupressure points to calm your amygdala during strong cravings or anxiety</div><span class="tool-tag" style="background:#EDE9FE;color:#6D28D9">Cravings · Anxiety</span></div>
+          <div class="tool"><div class="tool-icon" style="background:#E8F9EE">💆</div><div class="tool-name">PMR Relaxation</div><div class="tool-desc">Progressively tense and release muscle groups to lower cortisol and tension</div><span class="tool-tag" style="background:#E8F9EE;color:#16A34A">Physical Tension</span></div>
+          <div class="tool"><div class="tool-icon" style="background:#EEF3FB">🧘</div><div class="tool-name">TIIP Visualization</div><div class="tool-desc">Trauma-informed guided imagery — create a safe mental space when triggered</div><span class="tool-tag" style="background:#EEF3FB;color:#2563EB">Grounding</span></div>
+          <div class="tool"><div class="tool-icon" style="background:#FEF3C7">🌬</div><div class="tool-name">Box Breathing</div><div class="tool-desc">Navy SEAL technique: 4s inhale, hold, exhale, hold. Regulates the nervous system</div><span class="tool-tag" style="background:#FEF3C7;color:#D97706">Calm · Focus</span></div>
+          <div class="tool"><div class="tool-icon" style="background:#FDE8EC">🤲</div><div class="tool-name">Finger Holding</div><div class="tool-desc">Hold each finger 1–2 min to release worry, fear, or anger — completely discreet</div><span class="tool-tag" style="background:#FDE8EC;color:#BE123C">Discreet · Public</span></div>
+          <div class="tool"><div class="tool-icon" style="background:#F0FDF4">🔍</div><div class="tool-name">5-4-3-2-1 Grounding</div><div class="tool-desc">Name 5 things you see, 4 you touch, 3 you hear — instantly breaks craving cycles</div><span class="tool-tag" style="background:#E8F9EE;color:#16A34A">Anywhere</span></div>
+          <div class="tool"><div class="tool-icon" style="background:#EDE9FE">🔄</div><div class="tool-name">Bilateral Tapping</div><div class="tool-desc">Alternate tapping on knees or hands — EMDR-inspired, calms both hemispheres</div><span class="tool-tag" style="background:#EDE9FE;color:#6D28D9">EMDR · Discreet</span></div>
+          <div class="tool"><div class="tool-icon" style="background:#EEF3FB">🫁</div><div class="tool-name">5-5-5 Breathing</div><div class="tool-desc">Inhale 5s · Hold 5s · Exhale 5s. Simple, effective stress and craving relief</div><span class="tool-tag" style="background:#EEF3FB;color:#2563EB">Stress · Cravings</span></div>
+        </div>
+      </div>
+
+    </div><!-- /col-main -->
+
+    <!-- ── SIDE COLUMN ── -->
+    <div class="col-side">
+
+      <!-- Progress Widget (mirrors Statistic widget from homepage) -->
+      <div class="stat-widget">
+        <div class="sw-title">Overall Progress</div>
+        <div class="sw-sub">Week 2 of 12 · 3-Month Plan</div>
+        <div class="ring-wrap">
+          <div class="ring-block">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="56" fill="none" stroke="#E2DACE" stroke-width="11"/>
+              <circle cx="70" cy="70" r="56" fill="none" stroke="#1B3C6B" stroke-width="11"
+                stroke-dasharray="351.9" stroke-dashoffset="297" stroke-linecap="round"/>
+              <circle cx="70" cy="70" r="56" fill="none" stroke="#C9D84E" stroke-width="11"
+                stroke-dasharray="351.9" stroke-dashoffset="334" stroke-linecap="round" opacity=".4"/>
+            </svg>
+            <div class="ring-center-text">
+              <div class="ring-pct">15%</div>
+              <div class="ring-lbl">complete</div>
+            </div>
+          </div>
+          <div class="ring-greeting">
+            <div class="ring-greeting-name">Good Morning, Shivam!</div>
+            <div class="ring-greeting-sub">Here is your weekly progress</div>
+          </div>
+        </div>
+        <div class="chart-wrap-sm">
+          <canvas id="cWeekly" role="img" aria-label="Weekly tobacco progress bar chart">Weekly progress for Mon–Sun.</canvas>
+        </div>
+      </div>
+
+      <!-- Today's Focus (navy card) -->
+      <div class="focus-card">
+        <div class="fc-title">Today's Focus</div>
+        <div class="fc-phase">Month 1: Receptor Down-Regulation</div>
+        <div class="fc-desc">Your brain's nicotine receptors are slowly deactivating. Stay consistent with the reduction schedule.</div>
+        <div class="fc-items">
+          <div class="fc-item"><span class="fc-item-dot" style="background:#C9D84E"></span>Module 3 pending today</div>
+          <div class="fc-item"><span class="fc-item-dot" style="background:#22C55E"></span>7-day streak — keep going!</div>
+          <div class="fc-item"><span class="fc-item-dot" style="background:#93C5FD"></span>Session 4 in 12 days</div>
+          <div class="fc-item"><span class="fc-item-dot" style="background:#FCD34D"></span>Log today's cigarette count</div>
+        </div>
+        <button class="fc-book-btn">Book Session 4 →</button>
+      </div>
+
+      <!-- Plan Phases -->
+      <div class="card">
+        <div class="card-head" style="margin-bottom:10px">
+          <div class="card-title">Plan Phases</div>
+        </div>
+        <div class="phase-list">
+          <div class="phase">
+            <div class="phase-left"><div class="phase-dot-sm active"></div></div>
+            <div class="phase-body">
+              <div class="phase-name">Month 1: Extended Taper</div>
+              <div class="phase-range">Days 1–30 · Week 2 of 4</div>
+              <span class="phase-chip active">In Progress</span>
+            </div>
+          </div>
+          <div class="phase">
+            <div class="phase-left"><div class="phase-dot-sm future"></div></div>
+            <div class="phase-body">
+              <div class="phase-name">Month 2: Complete Cessation</div>
+              <div class="phase-range">Days 31–60 · Withdrawal peak</div>
+            </div>
+          </div>
+          <div class="phase">
+            <div class="phase-left"><div class="phase-dot-sm future"></div></div>
+            <div class="phase-body">
+              <div class="phase-name">Month 3: Deep Healing</div>
+              <div class="phase-range">Days 61–90 · Vascular repair</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card">
+        <div class="card-head" style="margin-bottom:10px">
+          <div class="card-title">Quick Actions</div>
+        </div>
+        <div class="action-list">
+          <button class="action">
+            <div class="action-icon" style="background:#EEF3FB">📅</div>
+            <div class="action-text"><span class="action-label">Book Session 4</span><span class="action-meta">May 26 · Dr. Neha Anand</span></div>
+            <span class="action-arrow">›</span>
+          </button>
+          <button class="action">
+            <div class="action-icon" style="background:#E8F9EE">📊</div>
+            <div class="action-text"><span class="action-label">Log Today's Intake</span><span class="action-meta">Update cigarette count</span></div>
+            <span class="action-arrow">›</span>
+          </button>
+          <button class="action">
+            <div class="action-icon" style="background:#FEF3C7">✏️</div>
+            <div class="action-text"><span class="action-label">Journal Entry</span><span class="action-meta">Record thoughts &amp; triggers</span></div>
+            <span class="action-arrow">›</span>
+          </button>
+          <button class="action">
+            <div class="action-icon" style="background:#EDE9FE">🌬</div>
+            <div class="action-text"><span class="action-label">Box Breathing</span><span class="action-meta">4-4-4-4 technique · 2 min</span></div>
+            <span class="action-arrow">›</span>
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /col-side -->
+  </div><!-- /body -->
+</main>
+
+<script>
+/* ════════════════════ PROGRAM DATA ════════════════════ */
+const SESSIONS=[
+  {label:'Session 1',title:'Introduction & Assessment',status:'done',date:'Apr 28',done:3,total:3,mods:[
+    {type:'text',name:'Welcome to Q-Puff TCC',desc:'Understanding the journey ahead and setting your quit goals',s:'done',bg:'#EEF3FB',ic:'📄'},
+    {type:'text',name:'Overcoming Tobacco Habits',desc:'Category A & B: Identify your dependence level and triggers',s:'done',bg:'#F0F5DC',ic:'📄'},
+    {type:'video',name:'Air Is Life — Why Tobacco Kills',desc:'The truth about smoke, vaping & smokeless tobacco revealed',s:'done',bg:'#EEF3FB',ic:'▶'}
+  ]},
+  {label:'Session 2',title:'Nicotine Dependency & Tolerance',status:'done',date:'May 5',done:3,total:3,mods:[
+    {type:'text',name:'Nicotine — The Hidden Addiction',desc:'How nicotine hijacks dopamine and rewires the brain over time',s:'done',bg:'#FEF3C7',ic:'📄'},
+    {type:'video',name:'Quitting Is Winning',desc:'All the ways your life improves when tobacco is no longer in it',s:'done',bg:'#EEF3FB',ic:'▶'},
+    {type:'text',name:'Tolerance — Breaking the Chain',desc:'The Red Zone: why smokers live in constant withdrawal discomfort',s:'done',bg:'#F0F5DC',ic:'📄'}
+  ]},
+  {label:'Session 3',title:'The Law of Smoking',status:'active',date:'May 12',done:1,total:3,mods:[
+    {type:'text',name:'The Law of Smoking',desc:'The domino effect — why one cigarette resets weeks of progress',s:'done',bg:'#F0F5DC',ic:'📄'},
+    {type:'text',name:'Nicotine & Withdrawal',desc:'What withdrawal really is and why most symptoms are psychological',s:'today',bg:'#FEF3C7',ic:'📄'},
+    {type:'video',name:'Breaking the Myths',desc:'Video: the morning cigarette, cutting down, and the fear of quitting',s:'locked',bg:'#F3F4F6',ic:'▶'}
+  ]},
+  {label:'Session 4',title:'Exercises & Cravings',status:'locked',date:'May 26',done:0,total:3,mods:[
+    {type:'text',name:'4-Min Delay & Hand Engagement',desc:'Two science-backed exercises to interrupt and defuse cravings',s:'locked',bg:'#F3F4F6',ic:'📄'},
+    {type:'text',name:'10-Step Walk & Sip Technique',desc:'Physical distraction methods to move through urges fast',s:'locked',bg:'#F3F4F6',ic:'📄'},
+    {type:'video',name:'Affirmation Exercise — Video',desc:'Guided affirmation session with breathing to reinforce your quit',s:'locked',bg:'#F3F4F6',ic:'▶'}
+  ]},
+  {label:'Session 5',title:'Breaking the Deceptions',status:'locked',date:'Jun 2',done:0,total:3,mods:[
+    {type:'text',name:'Chain of Smoking Deceptions',desc:'False associations, triggers, and the nicotine dependency cycle',s:'locked',bg:'#F3F4F6',ic:'📄'},
+    {type:'text',name:'Rewriting the Narrative',desc:'Dismantling media brainwashing and emotional illusions',s:'locked',bg:'#F3F4F6',ic:'📄'},
+    {type:'text',name:'The Illusion of Enjoyment',desc:'Why smokers think they enjoy it — and the real truth',s:'locked',bg:'#F3F4F6',ic:'📄'}
+  ]}
+];
+
+let activeSess=2; // Session 3 (index 2)
+
+function thumbGrad(bg,isLocked){
+  if(isLocked)return'linear-gradient(135deg,#E5E7EB,#D1D5DB)';
+  return`linear-gradient(135deg,${bg},${bg}dd)`;
+}
+
+function modBadge(s){
+  if(s==='done')return'<span class="t-badge" style="background:#DCFCE7;color:#16A34A;padding:3px 7px;border-radius:7px;font-size:10px;font-weight:600">Completed</span>';
+  if(s==='today')return'<span class="t-badge" style="background:#C9D84E22;color:#4A5A00;border:1px solid #C9D84E66;padding:3px 7px;border-radius:7px;font-size:10px;font-weight:600">Today\'s Module</span>';
+  return'<span class="t-badge" style="background:rgba(0,0,0,.15);color:#9CA3AF;padding:3px 7px;border-radius:7px;font-size:10px;font-weight:600">Locked</span>';
+}
+
+function btnClass(s){
+  if(s==='done')return'done';
+  if(s==='today')return'start';
+  return'locked';
+}
+function btnLabel(s){
+  if(s==='done')return'✓ Completed';
+  if(s==='today')return'Start';
+  return'Locked';
+}
+
+function renderProgram(){
+  const tabsEl=document.getElementById('stabs');
+  const panelEl=document.getElementById('spanel-wrap');
+  tabsEl.innerHTML=SESSIONS.map((s,i)=>`
+    <div class="session-tab${i===activeSess?' on':''}" onclick="switchSession(${i})">
+      ${s.label}
+      <span style="margin-left:5px;background:${s.status==='done'?'#E8F9EE':s.status==='active'?'#FEF3C7':'#F3F4F6'};color:${s.status==='done'?'#16A34A':s.status==='active'?'#D97706':'#9CA3AF'};padding:1px 6px;border-radius:6px;font-size:10px;font-weight:600">${s.done}/${s.total}</span>
+    </div>
+  `).join('');
+
+  panelEl.innerHTML=SESSIONS.map((s,i)=>`
+    <div class="session-panel${i===activeSess?' on':''}" id="sp-${i}">
+      <div class="session-info-bar">
+        <div class="sib-left">
+          <div class="sib-title">${s.title}</div>
+          <div class="sib-meta">${s.date} · ${s.done} of ${s.total} modules completed</div>
+        </div>
+        <span class="sib-status ${s.status}">${s.status==='done'?'✓ Completed':s.status==='active'?'● In Progress':'🔒 Locked'}</span>
+      </div>
+      <div class="modules-grid">
+        ${s.mods.map(m=>{
+          const isLocked=m.s==='locked';
+          return`<div class="mod-card">
+            <div class="mod-thumb" style="background:${thumbGrad(m.bg,isLocked)}">
+              <span style="font-size:32px">${isLocked?'🔒':m.ic}</span>
+              <div class="t-badge" style="position:absolute;top:8px;left:8px;${m.s==='done'?'background:rgba(255,255,255,.85);color:#374151':m.s==='today'?'background:#C9D84ECC;color:#3A4800':'background:rgba(0,0,0,.3);color:#fff'};padding:3px 8px;border-radius:8px;font-size:10px;font-weight:600">
+                ${m.s==='done'?'Previous':m.s==='today'?"Today's":'Locked'}
+              </div>
+              ${m.s!=='locked'?`<div class="fav" style="position:absolute;bottom:7px;right:7px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.75);display:grid;place-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E0445A" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></div>`:''}
+            </div>
+            <div class="mod-body">
+              <div class="mod-type" style="color:${m.type==='video'?'#D97706':'#3B82F6'}">${m.type==='video'?'▶ Video':'📄 Text'}</div>
+              <div class="mod-name">${m.name}</div>
+              <div class="mod-desc">${m.desc}</div>
+              <div class="mod-btn-row">
+                <button class="mod-btn ${btnClass(m.s)}">${btnLabel(m.s)}</button>
+                ${m.s!=='locked'?`<button class="mod-fav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></button>`:''}
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function switchSession(i){
+  activeSess=i;
+  document.querySelectorAll('.session-tab').forEach((t,j)=>t.classList.toggle('on',j===i));
+  document.querySelectorAll('.session-panel').forEach((p,j)=>p.classList.toggle('on',j===i));
+}
+
+renderProgram();
+
+/* ════════════════════ CHARTS ════════════════════ */
+function genLabels(plan){
+  const n=plan===1?30:plan===2?60:90;
+  return Array.from({length:n},(_,i)=>`D${i+1}`);
+}
+function bpData(plan){
+  const n=plan===1?30:plan===2?60:90,m=[],e=[];
+  for(let i=0;i<n;i++){
+    let v;
+    if(plan===1){v=132-i*0.46;}
+    else if(plan===2){v=i<21?128-i*0.28:i<23?131:128-i*0.44;}
+    else{v=i<30?133+Math.sin(i*0.7)*3.5-i*0.18:i<60?130-(i-30)*0.52:118-(i-60)*0.05;}
+    m.push(Math.max(113,v+Math.random()*1.5-.75));
+    e.push(Math.max(111,v+3.5+Math.random()*2-1));
+  }
+  return{m,e};
+}
+function hrData(plan){
+  const n=plan===1?30:plan===2?60:90,m=[],e=[];
+  for(let i=0;i<n;i++){
+    let v;
+    if(plan===1){v=83-i*0.52;}
+    else if(plan===2){v=i<21?81-i*0.22:i<23?84:80-i*0.5;}
+    else{v=i<30?90+Math.sin(i*0.8)*4.5-i*0.12:i<60?87-(i-30)*0.82:65-(i-60)*0.02;}
+    m.push(Math.max(61,v+Math.random()*2-1));
+    e.push(Math.max(59,v+5+Math.random()*2.5-1.25));
+  }
+  return{m,e};
+}
+function redData(plan){
+  const n=plan===1?30:plan===2?60:90,d=[];
+  for(let i=0;i<n;i++){
+    if(plan===1){d.push(i<2?20:0);}
+    else if(plan===2){d.push(i<7?20:i<14?15:i<21?8:0);}
+    else{d.push(i<7?25:i<14?20:i<21?15:i<28?8:i<30?3:0);}
+  }
+  return d;
+}
+
+let charts={bp:null,hr:null,red:null};
+let curPlan=3;
+const chartOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},animation:{duration:400}};
+
+function buildCharts(plan){
+  const lbl=genLabels(plan);
+  const tick=plan===3?9:plan===2?6:3;
+
+  if(charts.bp)charts.bp.destroy();
+  if(charts.hr)charts.hr.destroy();
+  if(charts.red)charts.red.destroy();
+
+  const bp=bpData(plan);
+  charts.bp=new Chart(document.getElementById('cBP'),{type:'line',data:{labels:lbl,datasets:[
+    {data:bp.m,borderColor:'#3B82F6',backgroundColor:'rgba(59,130,246,.07)',borderWidth:2,pointRadius:0,tension:.42,fill:true},
+    {data:bp.e,borderColor:'#93C5FD',backgroundColor:'transparent',borderWidth:1.8,borderDash:[5,4],pointRadius:0,tension:.42}
+  ]},options:{...chartOpts,scales:{x:{ticks:{maxTicksLimit:tick,font:{size:10},color:'#9CA3AF'},grid:{color:'rgba(0,0,0,.04)'}},y:{ticks:{font:{size:10},color:'#9CA3AF',callback:v=>v},grid:{color:'rgba(0,0,0,.04)'},suggestedMin:108,suggestedMax:148}}}});
+
+  const hr=hrData(plan);
+  charts.hr=new Chart(document.getElementById('cHR'),{type:'line',data:{labels:lbl,datasets:[
+    {data:hr.m,borderColor:'#8B5CF6',backgroundColor:'rgba(139,92,246,.07)',borderWidth:2,pointRadius:0,tension:.42,fill:true},
+    {data:hr.e,borderColor:'#DDD6FE',backgroundColor:'transparent',borderWidth:1.8,borderDash:[5,4],pointRadius:0,tension:.42}
+  ]},options:{...chartOpts,scales:{x:{ticks:{maxTicksLimit:tick,font:{size:10},color:'#9CA3AF'},grid:{color:'rgba(0,0,0,.04)'}},y:{ticks:{font:{size:10},color:'#9CA3AF'},grid:{color:'rgba(0,0,0,.04)'},suggestedMin:54,suggestedMax:100}}}});
+
+  const rd=redData(plan);
+  charts.red=new Chart(document.getElementById('cRed'),{type:'bar',data:{labels:lbl,datasets:[
+    {data:rd,backgroundColor:rd.map(v=>v===0?'rgba(34,197,94,.35)':'rgba(201,216,78,.75)'),borderColor:rd.map(v=>v===0?'#22C55E':'#A8B83A'),borderWidth:1,borderRadius:3}
+  ]},options:{...chartOpts,scales:{x:{ticks:{maxTicksLimit:tick,font:{size:10},color:'#9CA3AF'},grid:{display:false}},y:{ticks:{font:{size:10},color:'#9CA3AF',stepSize:5},grid:{color:'rgba(0,0,0,.04)'},suggestedMin:0,suggestedMax:28}}}});
+}
+
+function switchPlan(plan){
+  curPlan=plan;
+  document.querySelectorAll('.plan-btn').forEach(b=>b.classList.toggle('on',+b.dataset.p===plan));
+  buildCharts(plan);
+}
+
+function switchMetric(key,btn){
+  document.querySelectorAll('.metric-tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.getElementById('p-'+key).classList.add('on');
+  setTimeout(()=>{if(charts.bp)charts.bp.resize();if(charts.hr)charts.hr.resize();if(charts.red)charts.red.resize();},50);
+}
+
+/* Weekly chart in side panel */
+new Chart(document.getElementById('cWeekly'),{
+  type:'bar',
+  data:{
+    labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+    datasets:[{
+      data:[8,6,5,4,3,2,1],
+      backgroundColor:['#BFDBFE','#BFDBFE','#BFDBFE','#BFDBFE','#BFDBFE','#1B3C6B','rgba(201,216,78,.5)'],
+      borderRadius:5,borderSkipped:false
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    animation:{duration:300},
+    scales:{
+      x:{ticks:{font:{size:10},color:'#9CA3AF'},grid:{display:false}},
+      y:{display:false,suggestedMin:0,suggestedMax:10}
+    }
+  }
+});
+
+buildCharts(3);
+</script>
+</body>
+</html>
